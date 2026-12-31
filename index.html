@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Soft Calendar</title>
+<style>
+  :root {
+    --bg: #e4e7ec;
+    --ink: #2a2e36;
+    --muted: #8a93a3;
+    --accent: #ff6a2b;
+    --light: #ffffff;
+    --shade: #c5cad3;
+    --raised: 10px 10px 22px var(--shade), -10px -10px 22px var(--light);
+    --raised-sm: 6px 6px 12px var(--shade), -6px -6px 12px var(--light);
+    --pressed: inset 7px 7px 14px var(--shade), inset -7px -7px 14px var(--light);
+    --pressed-sm: inset 4px 4px 8px var(--shade), inset -4px -4px 8px var(--light);
+    --font: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; overflow: hidden; }
+  body { padding: 22px 24px 26px; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 22px; align-items: stretch; }
+  .card { background: var(--bg); border-radius: 32px; box-shadow: var(--raised); padding: 24px 24px 22px; }
+
+  /* left: greeting + clock */
+  .hello { display: flex; flex-direction: column; justify-content: space-between; min-height: 100%; }
+  .hello-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px; box-shadow: var(--pressed-sm); color: var(--muted); font-size: 12px; letter-spacing: .02em; }
+  .eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(255,106,43,.14); }
+  .greet { margin-top: 22px; font-size: 15px; color: var(--muted); }
+  .clock { margin-top: 4px; font-size: 76px; line-height: .95; font-weight: 500; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+  .clock small { font-size: 26px; color: var(--muted); letter-spacing: -.02em; margin-left: 6px; font-weight: 400; }
+  .today-line { margin-top: 10px; font-size: 15px; }
+  .today-line b { font-weight: 560; }
+  .today-line span { color: var(--muted); margin-left: 8px; font-size: 13px; }
+  .bars { margin-top: 22px; display: grid; gap: 12px; }
+  .bar-row { display: grid; grid-template-columns: 64px 1fr 46px; align-items: center; gap: 12px; font-size: 12px; color: var(--muted); }
+  .track { height: 10px; border-radius: 999px; box-shadow: var(--pressed-sm); overflow: hidden; }
+  .fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #ff8a55, var(--accent)); width: 0; transition: width 600ms ease; }
+  .fill.soft { background: linear-gradient(90deg, #b9c0cc, #8a93a3); }
+  .pct { text-align: right; font-family: var(--mono); color: var(--ink); }
+  .pillars { margin-top: 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .pillar { border-radius: 18px; box-shadow: var(--raised-sm); padding: 10px 8px; text-align: center; font-size: 12px; color: var(--muted); }
+  .pillar b { display: block; color: var(--ink); font-size: 13px; font-weight: 560; margin-bottom: 2px; }
+
+  /* right: calendar */
+  .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .mode-switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 5px; border-radius: 999px; box-shadow: var(--pressed); min-width: 150px; }
+  .mode-switch button { position: relative; z-index: 1; height: 32px; border-radius: 999px; color: var(--muted); font-size: 13px; }
+  .mode-switch button.active { color: var(--ink); }
+  .switch-thumb { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc(50% - 5px); border-radius: 999px; background: var(--bg); box-shadow: var(--raised-sm); transition: transform 420ms cubic-bezier(.22,1.15,.36,1); }
+  .nav-cluster { display: flex; gap: 8px; align-items: center; }
+  .nav-btn, .ghost-btn { box-shadow: var(--raised-sm); background: var(--bg); }
+  .nav-btn { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; color: var(--muted); }
+  .ghost-btn { border-radius: 999px; padding: 8px 13px; color: var(--muted); font-size: 12px; }
+  .nav-btn:active, .ghost-btn:active { box-shadow: var(--pressed-sm); }
+  .date-hero { display: flex; justify-content: space-between; align-items: flex-end; margin: 18px 4px 14px; }
+  .day-number { font-size: 78px; line-height: .86; font-weight: 500; letter-spacing: -.07em; }
+  .date-meta { text-align: right; padding-bottom: 6px; }
+  .date-meta strong { display: block; font-size: 17px; font-weight: 520; }
+  .date-meta span { color: var(--muted); font-size: 13px; }
+  .range { color: var(--muted); font-family: var(--mono); font-size: 12px; margin: 0 4px 10px; text-align: right; }
+  .week-track, .month-grid { position: relative; border-radius: 26px; box-shadow: var(--pressed); padding: 10px 8px 10px; }
+  .week-track { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .day-puck { position: absolute; top: 8px; left: 8px; width: calc((100% - 16px) / 7); height: 58px; border-radius: 18px; background: var(--bg); box-shadow: var(--raised-sm); transition: transform 480ms cubic-bezier(.22,1.2,.36,1); pointer-events: none; }
+  .day-cell { position: relative; z-index: 1; height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--muted); }
+  .day-cell .wd { font-size: 10px; }
+  .day-cell .num { font-family: var(--mono); font-size: 14px; }
+  .day-cell.selected .num { color: var(--accent); font-weight: 600; }
+  .day-cell.today:not(.selected) .num { color: var(--ink); font-weight: 600; }
+  .day-cell.today .wd::after { content: ""; display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); margin-left: 3px; vertical-align: middle; }
+  .day-cell.outside { opacity: .38; }
+  .week-wrap, .month-wrap { overflow: hidden; transition: max-height 480ms cubic-bezier(.22,1,.36,1), opacity 280ms ease; }
+  .week-wrap.closed, .month-wrap.closed { max-height: 0; opacity: 0; }
+  .week-wrap.open { max-height: 120px; opacity: 1; }
+  .month-wrap.open { max-height: 420px; opacity: 1; }
+  .month-weekdays, .month-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .month-weekdays { margin: 2px 4px 6px; color: var(--muted); font-size: 11px; text-align: center; }
+  .month-grid { padding: 8px; gap: 2px 0; }
+  .month-grid .day-cell { height: 40px; border-radius: 14px; }
+  .month-grid .day-cell.selected { box-shadow: var(--raised-sm); background: var(--bg); }
+  .foot { margin-top: 14px; border-radius: 20px; box-shadow: var(--pressed); padding: 11px 16px; display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 13px; }
+  .foot b { color: var(--ink); font-weight: 560; }
+
+  @media (max-width: 720px) {
+    body { padding: 16px 14px 20px; }
+    .wrap { grid-template-columns: 1fr; gap: 18px; }
+    .clock { font-size: 60px; }
+    .day-number { font-size: 64px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="card hello" aria-label="今日">
+    <div>
+      <div class="hello-top">
+        <span class="eyebrow"><i></i>Will’s Personal Hub · 上海 UTC+8</span>
+      </div>
+      <div class="greet" id="greet">你好，Will</div>
+      <div class="clock" id="clock">--:--<small id="sec">--</small></div>
+      <div class="today-line"><b id="todayText"></b><span id="weekNo"></span></div>
+      <div class="bars">
+        <div class="bar-row"><span>本周进度</span><div class="track"><div class="fill" id="weekFill"></div></div><span class="pct" id="weekPct"></span></div>
+        <div class="bar-row"><span>本月进度</span><div class="track"><div class="fill soft" id="monthFill"></div></div><span class="pct" id="monthPct"></span></div>
+        <div class="bar-row"><span>今年进度</span><div class="track"><div class="fill soft" id="yearFill"></div></div><span class="pct" id="yearPct"></span></div>
+      </div>
+    </div>
+    <div class="pillars">
+      <div class="pillar"><b>🛠️ 工作</b>任务 · 专项</div>
+      <div class="pillar"><b>🏠 生活</b>打卡 · GTD</div>
+      <div class="pillar"><b>🧠 知识</b>输入 · 复习</div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="软日历">
+    <div class="cal-head">
+      <div class="mode-switch" role="tablist" aria-label="周或月">
+        <span class="switch-thumb" id="thumb"></span>
+        <button type="button" id="btnWeek" class="active">周</button>
+        <button type="button" id="btnMonth">月</button>
+      </div>
+      <div class="nav-cluster">
+        <button type="button" class="nav-btn" id="prev" aria-label="上一段">‹</button>
+        <button type="button" class="nav-btn" id="next" aria-label="下一段">›</button>
+        <button type="button" class="ghost-btn" id="backToday">回到今天</button>
+      </div>
+    </div>
+
+    <div class="date-hero">
+      <div class="day-number" id="dayNum">--</div>
+      <div class="date-meta"><strong id="wdLong"></strong><span id="myLabel"></span></div>
+    </div>
+    <div class="range" id="range"></div>
+
+    <div class="week-wrap open" id="weekWrap"><div class="week-track" id="weekTrack"><div class="day-puck" id="puck"></div></div></div>
+    <div class="month-wrap closed" id="monthWrap">
+      <div class="month-weekdays"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+      <div class="month-grid" id="monthGrid"></div>
+    </div>
+    <div class="foot"><span id="selInfo" style="white-space:nowrap"></span><span id="selRel"></span></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  var TZ = "Asia/Shanghai";
+  var WD = ["周日","周一","周二","周三","周四","周五","周六"];
+  var view = "week";
+  var selected = todayISO();
+
+  function parts(d) {
+    var f = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, weekday: "short" });
+    var o = {};
+    f.formatToParts(d).forEach(function (p) { o[p.type] = p.value; });
+    if (o.hour === "24") o.hour = "00";
+    return o;
+  }
+  function todayISO() { var p = parts(new Date()); return p.year + "-" + p.month + "-" + p.day; }
+  function toDate(iso) { var a = iso.split("-").map(Number); return new Date(Date.UTC(a[0], a[1] - 1, a[2])); }
+  function toISO(d) { return d.toISOString().slice(0, 10); }
+  function addDays(iso, n) { var d = toDate(iso); d.setUTCDate(d.getUTCDate() + n); return toISO(d); }
+  function addMonths(iso, n) { var d = toDate(iso); var day = d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + n); var last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(); d.setUTCDate(Math.min(day, last)); return toISO(d); }
+  function dow(iso) { return toDate(iso).getUTCDay(); } // 0 Sun
+  function mondayOf(iso) { var w = dow(iso); return addDays(iso, w === 0 ? -6 : 1 - w); }
+  function dayNum(iso) { return Number(iso.slice(8, 10)); }
+  function shortLabel(iso) { return Number(iso.slice(5, 7)) + "/" + dayNum(iso); }
+  function monthYear(iso) { return iso.slice(0, 4) + "年" + Number(iso.slice(5, 7)) + "月"; }
+  function weekOfYear(iso) {
+    var d = toDate(iso); var day = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - day);
+    var y0 = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+    return Math.ceil(((d - y0) / 86400000 + 1) / 7);
+  }
+  function dayOfYear(iso) { var d = toDate(iso); return Math.round((d - new Date(Date.UTC(d.getUTCFullYear(), 0, 1))) / 86400000) + 1; }
+  function daysInYear(y) { return ((y % 4 === 0 && y % 100 !== 0) || y % 400 === 0) ? 366 : 365; }
+  function daysInMonth(iso) { var d = toDate(iso); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(); }
+
+  function tick() {
+    var p = parts(new Date());
+    var h = Number(p.hour);
+    var g = h < 5 ? "夜深了，早点休息" : h < 11 ? "早上好" : h < 13 ? "中午好" : h < 18 ? "下午好" : "晚上好";
+    document.getElementById("greet").textContent = g + "，Will";
+    document.getElementById("clock").firstChild.nodeValue = p.hour + ":" + p.minute;
+    document.getElementById("sec").textContent = p.second;
+    var t = todayISO();
+    document.getElementById("todayText").textContent = monthYear(t) + dayNum(t) + "日 · " + WD[dow(t)];
+    document.getElementById("weekNo").textContent = "第 " + weekOfYear(t) + " 周";
+    var wi = dow(t) === 0 ? 7 : dow(t);
+    var wp = Math.round(((wi - 1) + (h * 60 + Number(p.minute)) / 1440) / 7 * 100);
+    var mp = Math.round(dayNum(t) / daysInMonth(t) * 100);
+    var yp = Math.round(dayOfYear(t) / daysInYear(Number(t.slice(0, 4))) * 100);
+    setBar("week", wp); setBar("month", mp); setBar("year", yp);
+  }
+  function setBar(k, v) { document.getElementById(k + "Fill").style.width = v + "%"; document.getElementById(k + "Pct").textContent = v + "%"; }
+
+  function render() {
+    var today = todayISO();
+    document.getElementById("dayNum").textContent = dayNum(selected);
+    document.getElementById("wdLong").textContent = WD[dow(selected)];
+    document.getElementById("myLabel").textContent = monthYear(selected);
+
+    var mon = mondayOf(selected);
+    var days = []; for (var i = 0; i < 7; i++) days.push(addDays(mon, i));
+    document.getElementById("range").textContent = view === "week" ? shortLabel(days[0]) + " – " + shortLabel(days[6]) : monthYear(selected);
+
+    var track = document.getElementById("weekTrack");
+    Array.prototype.slice.call(track.querySelectorAll(".day-cell")).forEach(function (n) { n.remove(); });
+    var idx = days.indexOf(selected);
+    document.getElementById("puck").style.transform = "translateX(" + (Math.max(0, idx) * 100) + "%)";
+    days.forEach(function (iso) { track.appendChild(cell(iso, today, true)); });
+
+    var grid = document.getElementById("monthGrid");
+    grid.innerHTML = "";
+    var first = selected.slice(0, 8) + "01";
+    var start = mondayOf(first);
+    for (var j = 0; j < 42; j++) {
+      var iso = addDays(start, j);
+      var c = cell(iso, today, false);
+      if (iso.slice(0, 7) !== selected.slice(0, 7)) c.classList.add("outside");
+      grid.appendChild(c);
+    }
+
+    var diff = Math.round((toDate(selected) - toDate(today)) / 86400000);
+    document.getElementById("selInfo").textContent = "已选 · " + shortLabel(selected) + " " + WD[dow(selected)];
+    document.getElementById("selRel").textContent = diff === 0 ? "今天" : diff > 0 ? diff + " 天后" : (-diff) + " 天前";
+  }
+  function cell(iso, today, showWd) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "day-cell" + (iso === selected ? " selected" : "") + (iso === today ? " today" : "");
+    b.innerHTML = (showWd ? '<span class="wd">' + WD[dow(iso)].slice(1) + "</span>" : "") + '<span class="num">' + dayNum(iso) + "</span>";
+    b.onclick = function () { selected = iso; render(); };
+    return b;
+  }
+  function setView(v) {
+    view = v;
+    document.getElementById("btnWeek").classList.toggle("active", v === "week");
+    document.getElementById("btnMonth").classList.toggle("active", v === "month");
+    document.getElementById("thumb").style.transform = v === "month" ? "translateX(100%)" : "translateX(0)";
+    document.getElementById("weekWrap").className = "week-wrap " + (v === "week" ? "open" : "closed");
+    document.getElementById("monthWrap").className = "month-wrap " + (v === "month" ? "open" : "closed");
+    render();
+  }
+  document.getElementById("btnWeek").onclick = function () { setView("week"); };
+  document.getElementById("btnMonth").onclick = function () { setView("month"); };
+  document.getElementById("prev").onclick = function () { selected = view === "week" ? addDays(selected, -7) : addMonths(selected, -1); render(); };
+  document.getElementById("next").onclick = function () { selected = view === "week" ? addDays(selected, 7) : addMonths(selected, 1); render(); };
+  document.getElementById("backToday").onclick = function () { selected = todayISO(); render(); };
+
+  tick(); render(); if (location.hash === "#month") setView("month");
+  setInterval(tick, 1000);
+  setInterval(function () { if (selected !== todayISO() && document.getElementById("selRel").textContent === "今天") { selected = todayISO(); render(); } }, 60000);
+})();
+</script>
+</body>
+</html>
