@@ -100,6 +100,53 @@
     .bars { margin-top: clamp(12px, 1.5vw, 18px); }
   }
 
+  /* ---- Google Calendar additions (only visible when connected or #demo=1) ---- */
+  .add-btn { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; box-shadow: var(--raised-sm); background: var(--bg); color: var(--accent); font-size: 20px; line-height: 1; font-weight: 500; }
+  .add-btn:active { box-shadow: var(--pressed-sm); }
+  .add-btn[hidden], .refresh-btn[hidden], .agenda[hidden], .modal-backdrop[hidden] { display: none; }
+  .day-cell .dot { position: absolute; left: 50%; bottom: 4px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--accent); }
+  .day-cell .dot.holiday { background: #9aa3b2; }
+  .week-track .day-cell .dot { bottom: 3px; }
+  .foot-right { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
+  .ev-count { color: var(--muted); }
+  .ev-count b { color: var(--accent); font-weight: 600; }
+  .refresh-btn { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; box-shadow: var(--raised-sm); background: var(--bg); color: var(--muted); font-size: 13px; line-height: 1; }
+  .refresh-btn:active { box-shadow: var(--pressed-sm); }
+  .refresh-btn.spin { animation: spin 800ms linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .agenda { margin-top: 8px; border-radius: 14px; box-shadow: var(--pressed-sm); padding: 4px 6px; display: grid; gap: 2px; max-height: 132px; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+  .ag-item { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 5px 8px; border-radius: 10px; font-size: 12px; color: var(--ink); }
+  .ag-item:not(.ro):hover, .ag-item:not(.ro):active { box-shadow: var(--raised-sm); }
+  .ag-item.ro { cursor: default; }
+  .ag-time { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .ag-item.now .ag-time { color: var(--accent); }
+  .ag-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ag-tag { font-size: 10px; color: var(--muted); padding: 1px 7px; border-radius: 999px; box-shadow: var(--pressed-sm); white-space: nowrap; }
+  .ag-empty, .ag-status { padding: 5px 8px; font-size: 12px; color: var(--muted); }
+
+  .modal-backdrop { position: fixed; inset: 0; z-index: 20; background: rgba(228,231,236,.72); display: flex; align-items: center; justify-content: center; padding: 10px; }
+  .modal { width: min(380px, 100%); max-height: calc(100vh - 20px); overflow-y: auto; overflow-x: hidden; background: var(--bg); border-radius: 22px; box-shadow: 10px 10px 24px var(--shade), -10px -10px 24px var(--light); padding: 14px 16px 14px; }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .modal-head strong { font-size: 14px; font-weight: 560; }
+  .modal-x { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; box-shadow: var(--raised-sm); color: var(--muted); font-size: 15px; }
+  .f-row { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 8px; margin-bottom: 8px; }
+  .f-row > label, .f-label { font-size: 12px; color: var(--muted); }
+  .f-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .f-input { width: 100%; min-width: 0; height: 32px; border: 0; outline: none; border-radius: 10px; background: var(--bg); box-shadow: var(--pressed-sm); padding: 0 10px; font: inherit; font-size: 13px; color: var(--ink); }
+  .f-input:focus { box-shadow: var(--pressed-sm), 0 0 0 2px rgba(255,106,43,.25); }
+  select.f-input { appearance: none; -webkit-appearance: none; }
+  .switch { position: relative; width: 44px; height: 24px; border-radius: 999px; box-shadow: var(--pressed-sm); justify-self: start; }
+  .switch i { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--bg); box-shadow: 3px 3px 6px var(--shade), -3px -3px 6px var(--light); transition: transform 220ms ease; }
+  .switch.on i { transform: translateX(20px); background: var(--accent); }
+  .allday-line { display: flex; align-items: center; gap: 10px; }
+  .modal-actions { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  .m-btn { height: 32px; padding: 0 16px; border-radius: 999px; box-shadow: var(--raised-sm); background: var(--bg); font-size: 13px; color: var(--muted); }
+  .m-btn:active { box-shadow: var(--pressed-sm); }
+  .m-btn.primary { color: var(--accent); font-weight: 600; margin-left: auto; }
+  .m-btn.danger { color: #c8503a; }
+  .m-btn[disabled] { opacity: .55; cursor: default; }
+  .m-msg { margin-top: 8px; font-size: 12px; color: #c8503a; min-height: 0; }
+  .confirm-text { font-size: 13px; color: var(--ink); margin: 4px 0 2px; }
 </style>
 </head>
 <body>
@@ -131,6 +178,7 @@
         <button type="button" class="nav-btn" id="prev" aria-label="上一段">‹</button>
         <button type="button" class="nav-btn" id="next" aria-label="下一段">›</button>
         <button type="button" class="ghost-btn" id="backToday">回到今天</button>
+        <button type="button" class="add-btn" id="addEvent" aria-label="新建日程" hidden>+</button>
       </div>
     </div>
 
@@ -145,8 +193,23 @@
       <div class="month-weekdays"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
       <div class="month-grid" id="monthGrid"></div>
     </div>
-    <div class="foot"><span id="selInfo" style="white-space:nowrap"></span><span id="selRel"></span></div>
+    <div class="foot"><span id="selInfo" style="white-space:nowrap"></span><span class="foot-right"><span class="ev-count" id="evCount" hidden></span><button type="button" class="refresh-btn" id="refreshBtn" aria-label="刷新日程" hidden>↻</button><span id="selRel"></span></span></div>
+    <div class="agenda" id="agenda" hidden></div>
   </section>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head"><strong id="modalTitle">新建日程</strong><button type="button" class="modal-x" id="modalX" aria-label="关闭">×</button></div>
+    <div class="f-row"><label for="fTitle">标题</label><input class="f-input" id="fTitle" type="text" maxlength="200" placeholder="日程标题" /></div>
+    <div class="f-row"><label for="fDate">日期</label><input class="f-input" id="fDate" type="date" /></div>
+    <div class="f-row"><span class="f-label">全天</span><div class="allday-line"><button type="button" class="switch" id="allDaySwitch" role="switch" aria-checked="false" aria-label="全天"><i></i></button></div></div>
+    <div class="f-row" id="timeRow"><span class="f-label">时间</span><div class="f-two"><input class="f-input" id="fStart" type="time" aria-label="开始时间" /><input class="f-input" id="fEnd" type="time" aria-label="结束时间" /></div></div>
+    <div class="f-row"><label for="fReminder">提醒</label><select class="f-input" id="fReminder"><option value="default">默认提醒</option><option value="10">提前 10 分钟</option><option value="30">提前 30 分钟</option><option value="60">提前 1 小时</option><option value="none">无</option></select></div>
+    <div class="f-row"><label for="fLocation">地点</label><input class="f-input" id="fLocation" type="text" maxlength="200" placeholder="可选" /></div>
+    <div class="modal-actions"><button type="button" class="m-btn danger" id="btnDelete" hidden>删除</button><button type="button" class="m-btn" id="btnCancel">取消</button><button type="button" class="m-btn primary" id="btnSave">保存</button></div>
+    <div class="m-msg" id="mMsg"></div>
+  </div>
 </div>
 
 <script>
@@ -230,11 +293,13 @@
     var diff = Math.round((toDate(selected) - toDate(today)) / 86400000);
     document.getElementById("selInfo").textContent = "已选 · " + shortLabel(selected) + " " + WD[dow(selected)];
     document.getElementById("selRel").textContent = diff === 0 ? "今天" : diff > 0 ? diff + " 天后" : (-diff) + " 天前";
+    renderCalendarExtras();
   }
   function cell(iso, today, showWd) {
     var b = document.createElement("button");
     b.type = "button";
     b.className = "day-cell" + (iso === selected ? " selected" : "") + (iso === today ? " today" : "");
+    b.setAttribute("data-iso", iso);
     b.innerHTML = (showWd ? '<span class="wd">' + WD[dow(iso)].slice(1) + "</span>" : "") + '<span class="num">' + dayNum(iso) + "</span>";
     b.onclick = function () { selected = iso; render(); };
     return b;
@@ -250,11 +315,312 @@
   }
   document.getElementById("btnWeek").onclick = function () { setView("week"); };
   document.getElementById("btnMonth").onclick = function () { setView("month"); };
-  document.getElementById("prev").onclick = function () { selected = view === "week" ? addDays(selected, -7) : addMonths(selected, -1); render(); };
-  document.getElementById("next").onclick = function () { selected = view === "week" ? addDays(selected, 7) : addMonths(selected, 1); render(); };
+  document.getElementById("prev").onclick = function () { selected = view === "week" ? addDays(selected, -7) : addMonths(selected, -1); render(); ensureMonths(false); };
+  document.getElementById("next").onclick = function () { selected = view === "week" ? addDays(selected, 7) : addMonths(selected, 1); render(); ensureMonths(false); };
   document.getElementById("backToday").onclick = function () { selected = todayISO(); render(); };
 
-  tick(); render(); if (location.hash === "#month") setView("month");
+
+  /* ================= Google Calendar integration ================= */
+  var cfg = (function () {
+    var h = (location.hash || "").replace(/^#/, "");
+    var p = {};
+    h.split("&").forEach(function (kv) {
+      if (!kv) return;
+      var i = kv.indexOf("=");
+      var k = i < 0 ? kv : kv.slice(0, i), v = i < 0 ? "" : kv.slice(i + 1);
+      try { p[decodeURIComponent(k)] = decodeURIComponent(v); } catch (e) { p[k] = v; }
+    });
+    var demo = p.demo === "1";
+    var api = p.api || "";
+    var key = p.key || "";
+    return { demo: demo, api: api, key: key, on: demo || !!(api && key), panel: p.panel || "" };
+  })();
+
+  var monthCache = {};   // "YYYY-MM" -> events[]
+  var loadingMonths = {};
+  var loadError = "";
+  var demoEvents = null;
+  var editing = null;    // event being edited, or null for create
+
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function hm(iso) { var p = parts(new Date(iso)); return p.hour + ":" + p.minute; }
+  function dateOf(iso) { return iso.length === 10 ? iso : (function () { var p = parts(new Date(iso)); return p.year + "-" + p.month + "-" + p.day; })(); }
+
+  function buildDemo() {
+    var t = todayISO();
+    function at(day, h1, m1, h2, m2) { return { s: day + "T" + pad2(h1) + ":" + pad2(m1) + ":00+08:00", e: day + "T" + pad2(h2) + ":" + pad2(m2) + ":00+08:00" }; }
+    var a = at(t, 9, 30, 10, 0), b = at(t, 14, 0, 15, 0), c = at(addDays(t, 1), 10, 0, 11, 30), d = at(addDays(t, 3), 19, 30, 21, 0), f = at(addDays(t, -2), 16, 0, 17, 0);
+    demoEvents = [
+      { id: "demo-h1", title: "元旦", start: t, end: addDays(t, 1), allDay: true, calendar: "holiday", readOnly: true, location: "", description: "" },
+      { id: "demo-1", title: "机房巡检复盘", start: a.s, end: a.e, allDay: false, calendar: "primary", readOnly: false, location: "D4 机房", description: "" },
+      { id: "demo-2", title: "液冷改造方案讨论", start: b.s, end: b.e, allDay: false, calendar: "primary", readOnly: false, location: "", description: "" },
+      { id: "demo-3", title: "日语课", start: c.s, end: c.e, allDay: false, calendar: "primary", readOnly: false, location: "", description: "" },
+      { id: "demo-4", title: "健身 · 力量训练", start: d.s, end: d.e, allDay: false, calendar: "primary", readOnly: false, location: "", description: "" },
+      { id: "demo-h2", title: "周末", start: addDays(t, 2), end: addDays(t, 3), allDay: true, calendar: "holiday", readOnly: true, location: "", description: "" },
+      { id: "demo-5", title: "周报整理", start: f.s, end: f.e, allDay: false, calendar: "primary", readOnly: false, location: "", description: "" }
+    ];
+  }
+
+  function allEvents() {
+    if (cfg.demo) { if (!demoEvents) buildDemo(); return demoEvents; }
+    var out = [], seen = {};
+    Object.keys(monthCache).forEach(function (m) {
+      monthCache[m].forEach(function (ev) {
+        var k = ev.calendar + "|" + ev.id + "|" + ev.start;
+        if (!seen[k]) { seen[k] = 1; out.push(ev); }
+      });
+    });
+    return out;
+  }
+
+  function occursOn(ev, iso) {
+    if (ev.allDay) {
+      var s = String(ev.start).slice(0, 10);
+      var e = ev.end ? String(ev.end).slice(0, 10) : addDays(s, 1);
+      if (e <= s) e = addDays(s, 1);
+      return iso >= s && iso < e;
+    }
+    var sd = dateOf(ev.start);
+    var ed = ev.end ? dateOf(ev.end) : sd;
+    if (ev.end && ed > sd) {
+      var p = parts(new Date(ev.end));
+      if (p.hour === "00" && p.minute === "00") ed = addDays(ed, -1);
+    }
+    return iso >= sd && iso <= ed;
+  }
+
+  function eventsOn(iso) {
+    return allEvents().filter(function (ev) { return occursOn(ev, iso); }).sort(function (x, y) {
+      if (x.allDay !== y.allDay) return x.allDay ? -1 : 1;
+      return x.start < y.start ? -1 : x.start > y.start ? 1 : 0;
+    });
+  }
+
+  function monthRange(ym) {
+    var first = ym + "-01";
+    var start = addDays(mondayOf(first), -7);
+    var end = addDays(start, 55);
+    return { start: start, end: end };
+  }
+
+  function apiGet(params) {
+    var q = Object.keys(params).map(function (k) { return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]); }).join("&");
+    var url = cfg.api + (cfg.api.indexOf("?") >= 0 ? "&" : "?") + q;
+    return fetch(url, { method: "GET", redirect: "follow" }).then(function (r) { return r.json(); });
+  }
+  function apiPost(body) {
+    body.key = cfg.key;
+    return fetch(cfg.api, { method: "POST", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+  }
+
+  function loadMonth(ym, force) {
+    if (!cfg.on || cfg.demo) return Promise.resolve();
+    if (!force && (monthCache[ym] || loadingMonths[ym])) return Promise.resolve();
+    loadingMonths[ym] = true;
+    var r = monthRange(ym);
+    return apiGet({ action: "events", start: r.start, end: r.end, key: cfg.key }).then(function (res) {
+      if (res && res.ok) { monthCache[ym] = res.events || []; loadError = ""; }
+      else { loadError = (res && res.error) || "读取失败"; }
+    }).catch(function () { loadError = "网络错误"; }).then(function () {
+      delete loadingMonths[ym];
+      render();
+    });
+  }
+
+  function ensureMonths(force) {
+    if (!cfg.on || cfg.demo) return;
+    var months = {};
+    months[selected.slice(0, 7)] = 1;
+    if (view === "week") { var mon = mondayOf(selected); months[mon.slice(0, 7)] = 1; months[addDays(mon, 6).slice(0, 7)] = 1; }
+    Object.keys(months).forEach(function (m) { loadMonth(m, force); });
+  }
+
+  function refreshAll() {
+    if (cfg.demo) { render(); return; }
+    var btn = document.getElementById("refreshBtn");
+    btn.classList.add("spin");
+    monthCache = {};
+    var months = Object.keys(loadingMonths);
+    ensureMonths(true);
+    setTimeout(function () { btn.classList.remove("spin"); }, 900);
+  }
+
+  /* called at end of render() */
+  function renderCalendarExtras() {
+    if (!cfg.on) return;
+    document.querySelectorAll(".day-cell").forEach(function (c) {
+      var iso = c.getAttribute("data-iso");
+      var evs = eventsOn(iso);
+      if (!evs.length) return;
+      var hasPrimary = evs.some(function (ev) { return ev.calendar !== "holiday"; });
+      var dot = document.createElement("span");
+      dot.className = "dot" + (hasPrimary ? "" : " holiday");
+      c.appendChild(dot);
+    });
+
+    var evs = eventsOn(selected);
+    var count = document.getElementById("evCount");
+    count.hidden = false;
+    if (loadError) count.innerHTML = '<span>' + esc(loadError === "unauthorized" ? "密钥不匹配" : "同步失败") + '</span>';
+    else count.innerHTML = evs.length ? '<b>' + evs.length + '</b> 项日程' : '无日程';
+
+    var agenda = document.getElementById("agenda");
+    agenda.innerHTML = "";
+    agenda.hidden = false;
+    if (!evs.length) {
+      var em = document.createElement("div");
+      em.className = "ag-empty";
+      em.textContent = loadError ? "暂时无法读取 Google 日历" : "这一天没有日程，点右上角 + 添加";
+      agenda.appendChild(em);
+      return;
+    }
+    var nowMs = Date.now();
+    evs.forEach(function (ev) {
+      var ro = !!ev.readOnly || ev.calendar === "holiday";
+      var item = document.createElement(ro ? "div" : "button");
+      if (!ro) item.type = "button";
+      item.className = "ag-item" + (ro ? " ro" : "");
+      if (!ev.allDay && new Date(ev.start).getTime() <= nowMs && new Date(ev.end).getTime() > nowMs && occursOn(ev, todayISO())) item.className += " now";
+      var time = ev.allDay ? "全天" : hm(ev.start);
+      item.innerHTML = '<span class="ag-time">' + time + '</span><span class="ag-title">' + esc(ev.title) + '</span>' + (ro ? '<span class="ag-tag">节假日</span>' : (ev.location ? '<span class="ag-tag">' + esc(ev.location) + '</span>' : ''));
+      if (!ro) item.onclick = function () { openModal(ev); };
+      agenda.appendChild(item);
+    });
+  }
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; }); }
+
+  /* ---------- modal ---------- */
+  var modalAllDay = false;
+  function setAllDay(v) {
+    modalAllDay = !!v;
+    document.getElementById("allDaySwitch").classList.toggle("on", modalAllDay);
+    document.getElementById("allDaySwitch").setAttribute("aria-checked", modalAllDay ? "true" : "false");
+    document.getElementById("timeRow").style.display = modalAllDay ? "none" : "";
+  }
+  function openModal(ev) {
+    editing = ev || null;
+    document.getElementById("modalTitle").textContent = ev ? "编辑日程" : "新建日程";
+    document.getElementById("fTitle").value = ev ? ev.title : "";
+    var day = ev ? (ev.allDay ? String(ev.start).slice(0, 10) : dateOf(ev.start)) : selected;
+    document.getElementById("fDate").value = day;
+    var st = "09:00", en = "10:00";
+    if (ev && !ev.allDay) {
+      st = hm(ev.start); en = hm(ev.end);
+      if (dateOf(ev.end) > dateOf(ev.start) && en === "00:00") en = "23:59";
+    } else if (!ev && day === todayISO()) {
+      var p = parts(new Date());
+      var h = Math.min(22, Number(p.hour) + 1);
+      st = pad2(h) + ":00"; en = pad2(Math.min(23, h + 1)) + ":00";
+    }
+    document.getElementById("fStart").value = st;
+    document.getElementById("fEnd").value = en;
+    document.getElementById("fReminder").value = "default";
+    document.getElementById("fLocation").value = ev ? (ev.location || "") : "";
+    setAllDay(ev ? !!ev.allDay : false);
+    document.getElementById("btnDelete").hidden = !ev;
+    document.getElementById("btnDelete").textContent = "删除";
+    document.getElementById("btnSave").disabled = false;
+    document.getElementById("mMsg").textContent = "";
+    document.getElementById("modalBackdrop").hidden = false;
+    setTimeout(function () { document.getElementById("fTitle").focus(); }, 30);
+  }
+  function closeModal() { document.getElementById("modalBackdrop").hidden = true; editing = null; }
+  function msg(t) { document.getElementById("mMsg").textContent = t || ""; }
+
+  function collectForm() {
+    var title = document.getElementById("fTitle").value.trim();
+    var date = document.getElementById("fDate").value;
+    if (!title) { msg("请填写标题"); return null; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { msg("请选择日期"); return null; }
+    var body = { title: title, allDay: modalAllDay, location: document.getElementById("fLocation").value.trim(), reminderMinutes: document.getElementById("fReminder").value };
+    if (modalAllDay) { body.date = date; }
+    else {
+      var s = document.getElementById("fStart").value || "09:00";
+      var e = document.getElementById("fEnd").value || "";
+      body.start = date + "T" + s + ":00+08:00";
+      body.end = e ? date + "T" + e + ":00+08:00" : "";
+      if (body.end && body.end <= body.start) { msg("结束时间要晚于开始时间"); return null; }
+    }
+    return body;
+  }
+
+  function afterWrite(dateIso) {
+    closeModal();
+    if (dateIso) selected = dateIso;
+    if (cfg.demo) { render(); return; }
+    monthCache = {};
+    ensureMonths(true);
+    render();
+  }
+
+  function saveModal() {
+    var body = collectForm();
+    if (!body) return;
+    var day = body.allDay ? body.date : body.start.slice(0, 10);
+    if (cfg.demo) {
+      if (!demoEvents) buildDemo();
+      if (editing) {
+        demoEvents = demoEvents.filter(function (x) { return x !== editing; });
+      }
+      demoEvents.push({ id: editing ? editing.id : "demo-" + Date.now(), title: body.title, allDay: body.allDay, start: body.allDay ? body.date : body.start, end: body.allDay ? addDays(body.date, 1) : (body.end || body.start), calendar: "primary", readOnly: false, location: body.location, description: "" });
+      afterWrite(day);
+      return;
+    }
+    body.action = editing ? "update" : "create";
+    if (editing) body.id = editing.id;
+    if (editing && body.reminderMinutes === "default") delete body.reminderMinutes;
+    var btn = document.getElementById("btnSave");
+    btn.disabled = true; msg("");
+    apiPost(body).then(function (res) {
+      btn.disabled = false;
+      if (res && res.ok) afterWrite(day);
+      else msg("保存失败：" + ((res && res.error) || "未知错误"));
+    }).catch(function () { btn.disabled = false; msg("保存失败：网络错误"); });
+  }
+
+  var deleteArmed = false;
+  function deleteModal() {
+    if (!editing) return;
+    var btn = document.getElementById("btnDelete");
+    if (!deleteArmed) { deleteArmed = true; btn.textContent = "确认删除"; setTimeout(function () { deleteArmed = false; btn.textContent = "删除"; }, 3000); return; }
+    deleteArmed = false;
+    var target = editing;
+    if (cfg.demo) { demoEvents = demoEvents.filter(function (x) { return x !== target; }); afterWrite(); return; }
+    btn.disabled = true;
+    apiPost({ action: "delete", id: target.id }).then(function (res) {
+      btn.disabled = false;
+      if (res && res.ok) afterWrite();
+      else msg("删除失败：" + ((res && res.error) || "未知错误"));
+    }).catch(function () { btn.disabled = false; msg("删除失败：网络错误"); });
+  }
+
+  function initCalendar() {
+    if (!cfg.on) return;
+    document.body.classList.add("gcal-on");
+    document.getElementById("addEvent").hidden = false;
+    document.getElementById("refreshBtn").hidden = false;
+    document.getElementById("addEvent").onclick = function () { openModal(null); };
+    document.getElementById("refreshBtn").onclick = function () { refreshAll(); };
+    document.getElementById("modalX").onclick = closeModal;
+    document.getElementById("btnCancel").onclick = closeModal;
+    document.getElementById("btnSave").onclick = saveModal;
+    document.getElementById("btnDelete").onclick = deleteModal;
+    document.getElementById("allDaySwitch").onclick = function () { setAllDay(!modalAllDay); };
+    document.getElementById("modalBackdrop").onclick = function (e) { if (e.target === this) closeModal(); };
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });
+    document.getElementById("fTitle").addEventListener("keydown", function (e) { if (e.key === "Enter") saveModal(); });
+    ensureMonths(false);
+    if (cfg.panel === "add") setTimeout(function () { openModal(null); }, 50);
+    if (cfg.panel === "edit") setTimeout(function () { var ev = eventsOn(selected).filter(function (x) { return !x.readOnly; })[0]; if (ev) openModal(ev); }, 50);
+    // keep events fresh while the page stays open
+    setInterval(function () { if (!document.hidden && document.getElementById("modalBackdrop").hidden) { monthCache = {}; ensureMonths(true); } }, 5 * 60000);
+  }
+
+  tick(); render();
+  initCalendar();
+  render();
+  if (location.hash === "#month" || /(?:^#|&)view=month(?:&|$)/.test(location.hash)) setView("month");
   setInterval(tick, 1000);
   setInterval(function () { if (selected !== todayISO() && document.getElementById("selRel").textContent === "今天") { selected = todayISO(); render(); } }, 60000);
 })();
